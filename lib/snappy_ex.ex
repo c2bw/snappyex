@@ -32,6 +32,9 @@ defmodule SnappyEx do
 
   @doc """
   Compresses a binary into the raw Snappy block format.
+
+  Raises `ArgumentError` for inputs of 4 GiB or more, which the raw format cannot
+  represent. Use `compress_framed/1` or `compress_framed_stream/1` for those.
   """
   @spec compress(binary) :: binary
   defdelegate compress(input), to: SnappyEx.Raw
