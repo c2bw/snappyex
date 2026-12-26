@@ -51,6 +51,15 @@ defmodule SnappyExTest do
     assert_compresses_to("", <<0>>)
   end
 
+  test "rejects raw input sizes that do not fit the uint32 preamble" do
+    # Checked by size alone: a real 4 GiB input is too large for the test suite.
+    assert SnappyEx.Raw.Encoder.encode_preamble(0xFFFFFFFF) == <<0xFF, 0xFF, 0xFF, 0xFF, 0x0F>>
+
+    assert_raise ArgumentError, ~r/4294967295 bytes/, fn ->
+      SnappyEx.Raw.Encoder.encode_preamble(0x1_0000_0000)
+    end
+  end
+
   test "compresses short literal input to the expected raw snappy bytes" do
     assert_compresses_to("abc", <<3, 8, "abc">>)
   end

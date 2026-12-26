@@ -16,6 +16,7 @@ defmodule SnappyEx.Raw.Encoder do
 
   @min_match 4
   @max_offset 65_535
+  @max_input_size 0xFFFFFFFF
   @initial_skip 32
   @block_bits 16
   @min_table_bits 8
@@ -26,10 +27,18 @@ defmodule SnappyEx.Raw.Encoder do
   @spec compress(binary) :: binary
   def compress(input) when is_binary(input) do
     size = byte_size(input)
-    output = encode_commands(input, size, encode_unsigned_varint(size, <<>>))
+    output = encode_commands(input, size, encode_preamble(size))
 
     # Appending over-allocates, so copy to avoid retaining the spare capacity.
     :binary.copy(output)
+  end
+
+  @doc false
+  @spec encode_preamble(non_neg_integer) :: binary
+  def encode_preamble(size) when size <= @max_input_size, do: encode_unsigned_varint(size, <<>>)
+
+  def encode_preamble(size) do
+    raise ArgumentError, "raw snappy blocks hold at most #{@max_input_size} bytes, got: #{size}"
   end
 
   defp encode_unsigned_varint(size, output) when size < 0x80, do: <<output::binary, size>>
