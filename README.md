@@ -102,7 +102,7 @@ Compressed sizes
 CPU Information: Intel(R) Xeon(R) Gold 5118 CPU @ 2.30GHz
 Elixir 1.20.2
 Erlang 29.0.4
-snappyrex 0.2.0, jhn_stdlib 5.12.2
+excrc32c 0.2.1, snappyrex 0.2.0, jhn_stdlib 5.12.2
 
 Benchmark suite executing with the following configuration:
 warmup: 0 ns
@@ -116,35 +116,35 @@ Excluding outliers: false
 
 ##### With input lite corpus #####
 Name                                       ips        average  deviation         median         99th %
-Snappyrex.compress/1 raw                263.98        3.79 ms     ±8.99%        3.80 ms        5.32 ms
-Snappyrex.compress/2 frame              244.33        4.09 ms     ±5.89%        4.06 ms        4.72 ms
-SnappyEx.compress_framed/1 frame         57.09       17.52 ms    ±17.74%       17.05 ms       34.31 ms
-SnappyEx.compress/1 raw                  16.72       59.79 ms    ±20.92%       56.64 ms      104.40 ms
-jhn_snappy.compress/2 frame               0.84     1185.59 ms     ±0.00%     1185.59 ms     1185.59 ms
-jhn_snappy.compress/2 raw                 0.50     2000.29 ms     ±0.00%     2000.29 ms     2000.29 ms
+Snappyrex.compress/1 raw                263.94        3.79 ms    ±11.96%        3.70 ms        5.46 ms
+Snappyrex.compress/2 frame              236.94        4.22 ms     ±6.72%        4.23 ms        5.12 ms
+SnappyEx.compress_framed/1 frame         57.95       17.26 ms    ±13.31%       16.66 ms       24.01 ms
+SnappyEx.compress/1 raw                  16.27       61.47 ms    ±11.98%       58.69 ms       78.34 ms
+jhn_snappy.compress/2 frame               0.86     1160.76 ms     ±0.00%     1160.76 ms     1160.76 ms
+jhn_snappy.compress/2 raw                 0.51     1963.61 ms     ±0.00%     1963.61 ms     1963.61 ms
 
 Comparison:
-Snappyrex.compress/1 raw                263.98
-Snappyrex.compress/2 frame              244.33 - 1.08x slower +0.30 ms
-SnappyEx.compress_framed/1 frame         57.09 - 4.62x slower +13.73 ms
-SnappyEx.compress/1 raw                  16.72 - 15.78x slower +56.00 ms
-jhn_snappy.compress/2 frame               0.84 - 312.98x slower +1181.81 ms
-jhn_snappy.compress/2 raw                 0.50 - 528.04x slower +1996.50 ms
+Snappyrex.compress/1 raw                263.94
+Snappyrex.compress/2 frame              236.94 - 1.11x slower +0.43 ms
+SnappyEx.compress_framed/1 frame         57.95 - 4.55x slower +13.47 ms
+SnappyEx.compress/1 raw                  16.27 - 16.23x slower +57.68 ms
+jhn_snappy.compress/2 frame               0.86 - 306.37x slower +1156.97 ms
+jhn_snappy.compress/2 raw                 0.51 - 518.27x slower +1959.82 ms
 
 ##### With input lite corpus #####
 Name                                         ips        average  deviation         median         99th %
-Snappyrex.decompress/1 raw                919.42        1.09 ms    ±22.83%        1.02 ms        1.83 ms
-Snappyrex.decompress/2 frame              367.35        2.72 ms    ±22.43%        2.58 ms        3.91 ms
-SnappyEx.decompress/1 raw                  47.37       21.11 ms    ±23.77%       19.96 ms       45.88 ms
-SnappyEx.decompress_framed/1 frame         36.41       27.46 ms     ±8.60%       27.19 ms       36.28 ms
-jhn_snappy.uncompress/2 raw                33.42       29.93 ms    ±20.48%       28.61 ms       46.01 ms
-jhn_snappy.uncompress/2 frame              30.26       33.04 ms    ±25.79%       29.39 ms       69.75 ms
+Snappyrex.decompress/1 raw                993.81        1.01 ms    ±16.28%        0.99 ms        1.51 ms
+Snappyrex.decompress/2 frame              369.21        2.71 ms    ±19.49%        2.57 ms        5.50 ms
+SnappyEx.decompress/1 raw                  51.58       19.39 ms    ±15.16%       18.50 ms       29.66 ms
+SnappyEx.decompress_framed/1 frame         46.71       21.41 ms     ±9.19%       20.70 ms       27.18 ms
+jhn_snappy.uncompress/2 frame              37.33       26.79 ms     ±9.54%       25.68 ms       32.01 ms
+jhn_snappy.uncompress/2 raw                37.31       26.80 ms    ±17.21%       25.87 ms       39.18 ms
 
 Comparison:
-Snappyrex.decompress/1 raw                919.42
-Snappyrex.decompress/2 frame              367.35 - 2.50x slower +1.63 ms
-SnappyEx.decompress/1 raw                  47.37 - 19.41x slower +20.02 ms
-SnappyEx.decompress_framed/1 frame         36.41 - 25.25x slower +26.38 ms
-jhn_snappy.uncompress/2 raw                33.42 - 27.52x slower +28.84 ms
-jhn_snappy.uncompress/2 frame              30.26 - 30.38x slower +31.96 ms
+Snappyrex.decompress/1 raw                993.81
+Snappyrex.decompress/2 frame              369.21 - 2.69x slower +1.70 ms
+SnappyEx.decompress/1 raw                  51.58 - 19.27x slower +18.38 ms
+SnappyEx.decompress_framed/1 frame         46.71 - 21.28x slower +20.40 ms
+jhn_snappy.uncompress/2 frame              37.33 - 26.62x slower +25.78 ms
+jhn_snappy.uncompress/2 raw                37.31 - 26.64x slower +25.80 ms
 ```
