@@ -3,9 +3,9 @@ defmodule SnappyExTest do
   doctest SnappyEx
 
   @fixture_expectations [
-    {"testdata/alice29.txt", 152_089, 96_470, "642f365ba8cbc55afa724d30e4f0ba96273b24bbb90cc69acbcfa5f203ba06ba"},
-    {"testdata/html", 102_400, 28_953, "af2a2e72d0c4f97fe8c31604c59d063581ab9a3bbbf7f506bfd91ddd7b0b3263"},
-    {"testdata/urls.10K", 712_086, 376_692, "e2a0104a5f97dc04b65923df244b0b6069db9dd8be7cd5205c2e05dadfbcb331"}
+    {"testdata/alice29.txt", 152_089, 87_670, "6b0e6fabc9013c3421db897271c25e81beff44a507f6d885529a70a7d6cb6d54"},
+    {"testdata/html", 102_400, 22_469, "e29a984bd6610e2dd5df61b83453c9a5bb2cd460235e9a9e576e1f0e517a6c2e"},
+    {"testdata/urls.10K", 712_086, 314_884, "242be44200197506a64a3eb6c959e74c13007587b7d03f59f67538d8e31de3d4"}
   ]
 
   defp assert_compresses_to(input, expected) do
@@ -68,7 +68,7 @@ defmodule SnappyExTest do
   end
 
   test "compresses repeated input to literal and copy commands" do
-    assert_compresses_to("abcabcabc", <<9, 12, "abca", 5, 3>>)
+    assert_compresses_to("abcabcabc", <<9, 8, "abc", 9, 3>>)
   end
 
   test "splits long copies into snappy-sized copy chunks" do
@@ -94,6 +94,55 @@ defmodule SnappyExTest do
     end)
   end
 
+  test "finds matches in small, lightly repetitive input" do
+    input = File.read!("testdata/grammar.lsp")
+
+    assert byte_size(assert_roundtrips(input)) < byte_size(input) * 0.6
+  end
+
+  test "keeps compressing after a long incompressible prefix" do
+    :rand.seed(:exsss, {1, 2, 3})
+    prefix = :rand.bytes(1_000_000)
+    text = File.read!("testdata/lcet10.txt")
+    compressed = assert_roundtrips(prefix <> text)
+
+    assert byte_size(compressed) - byte_size(prefix) < byte_size(text) * 0.65
+  end
+
+  test "roundtrips lengths around the 64 KiB block boundary" do
+    :rand.seed(:exsss, {4, 5, 6})
+    noise = :rand.bytes(65_540)
+    text = :binary.copy("abcdefghijklmnopqrstuvwxyz0123456789", 4_000)
+
+    for block <- [65_536, 131_072], delta <- -5..5 do
+      assert_roundtrips(binary_part(text, 0, block + delta))
+      assert_roundtrips(binary_part(noise <> noise, 0, min(block + delta, 131_080)))
+    end
+  end
+
+  test "raw compression memory does not grow with the match history" do
+    parent = self()
+    # Distinct words keep adding new match keys for the whole input.
+    input = for n <- 1..600_000, into: <<>>, do: <<n * 2_654_435_761::little-32, "0000">>
+
+    {pid, monitor_ref} =
+      :erlang.spawn_opt(
+        fn -> send(parent, {:compressed, self(), SnappyEx.compress(input)}) end,
+        [:monitor, {:max_heap_size, %{size: 12_000_000, kill: true, error_logger: false}}]
+      )
+
+    assert_receive {:DOWN, ^monitor_ref, :process, ^pid, reason}, 10_000
+    assert reason == :normal
+    assert_received {:compressed, ^pid, compressed}
+    assert SnappyEx.decompress(compressed) == {:ok, input}
+  end
+
+  test "raw compression returns a binary without spare capacity" do
+    compressed = SnappyEx.compress(File.read!("testdata/html"))
+
+    assert :binary.referenced_byte_size(compressed) == byte_size(compressed)
+  end
+
   test "compression is deterministic across repeated calls" do
     input = :binary.copy("abcdefghijklmnopqrstuvwxyz0123456789", 128)
     expected = SnappyEx.compress(input)
@@ -103,7 +152,7 @@ defmodule SnappyExTest do
     end
   end
 
-  test "compression cleans its process dictionary match table" do
+  test "compression leaves the process dictionary untouched" do
     keys_before = MapSet.new(:erlang.get_keys())
 
     assert_roundtrips(:binary.copy("abcdefghijklmnopqrstuvwxyz0123456789", 128))
@@ -199,7 +248,7 @@ defmodule SnappyExTest do
     input = "abcabcabc"
     compressed = assert_framed_roundtrips(input)
 
-    assert <<0xFF, 6::little-24, "sNaPpY", 0x00, 12::little-24, _checksum::little-32, raw::binary>> =
+    assert <<0xFF, 6::little-24, "sNaPpY", 0x00, 11::little-24, _checksum::little-32, raw::binary>> =
              compressed
 
     assert SnappyEx.decompress(raw) == {:ok, input}
